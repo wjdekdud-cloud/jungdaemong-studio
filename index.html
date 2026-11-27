@@ -225,6 +225,32 @@
     padding: 4px 7px; border-radius: 6px; font-size: 13px;
   }
   .sel-toolbar button:hover { background: #f2f3f7; }
+  .inline-editor {
+    position: absolute;
+    z-index: 25;
+    display: none;
+    background: rgba(255,255,255,0.96);
+    border: 2px solid #7c6bff;
+    border-radius: 12px;
+    padding: 8px 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+    pointer-events: auto;
+  }
+  .inline-editor.show { display: block; }
+  .inline-editor textarea {
+    width: 100%; min-height: 58px;
+    border: none; outline: none; resize: none;
+    background: transparent;
+    font-family: inherit; font-size: 15px; font-weight: 700;
+    color: #181a1f; line-height: 1.4;
+  }
+  .inline-editor-bar {
+    display: flex; justify-content: flex-end; margin-top: 4px;
+  }
+  .inline-editor-bar button {
+    border: none; background: #7c6bff; color: #fff;
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  }
   .resize-handle {
     position: absolute;
     right: -8px; bottom: -8px;
@@ -483,10 +509,17 @@
         <div class="snap-line-h" id="snapH"></div>
         <div class="selection-box" id="selectionBox">
           <div class="sel-toolbar">
+            <button id="btnEditInline" title="글씨 수정">✏️</button>
             <button id="btnDupLayer" title="복제">📋</button>
             <button id="btnDelLayer" title="삭제">🗑</button>
           </div>
           <div class="resize-handle" id="resizeHandle"></div>
+        </div>
+        <div class="inline-editor" id="inlineEditor">
+          <textarea id="inlineTextarea" placeholder="여기에 바로 입력하세요"></textarea>
+          <div class="inline-editor-bar">
+            <button id="btnInlineDone">완료</button>
+          </div>
         </div>
       </div>
     </div>
@@ -669,6 +702,8 @@
 
   const layerListEl = document.getElementById('layerList');
   const layerTextEl = document.getElementById('layerText');
+  const inlineEditor = document.getElementById('inlineEditor');
+  const inlineTextarea = document.getElementById('inlineTextarea');
   const shapeGridEl = document.getElementById('shapeGrid');
   const colorGridEl = document.getElementById('colorGrid');
   const savedStylesEl = document.getElementById('savedStyles');
@@ -1136,9 +1171,54 @@
     syncProps();
   }
 
-  // ===== 8. 캔버스 드래그 & 리사이즈 인터랙션 =====
+  // ===== 8. 캔버스 드래그 & 리사이즈 & 인라인 편집 인터랙션 =====
   let dragMode = null; // 'move' | 'resize'
   let dragStart = { px: 0, py: 0, lx: 0, ly: 0, lsize: 44 };
+  let wasAlreadySelected = false;
+  let didDragMove = false;
+
+  function openInlineEditor() {
+    const sel = getSelectedLayer();
+    if (!sel) return;
+    const b = layerBounds[sel.id];
+    const { w: cw, h: ch } = getCanvasSize();
+    const dispW = canvasWrap.clientWidth;
+    const dispH = canvasWrap.clientHeight;
+    const sx = dispW / cw;
+    const sy = dispH / ch;
+
+    const edW = Math.min(dispW - 20, Math.max(210, (b ? b.w * sx : 210)));
+    const cx = b ? b.x * sx : dispW / 2;
+    const cy = b ? b.y * sy : dispH / 2;
+    const left = Math.max(10, Math.min(dispW - edW - 10, cx - edW / 2));
+    const top = Math.max(10, Math.min(dispH - 110, cy - 45));
+
+    inlineEditor.style.width = edW + 'px';
+    inlineEditor.style.left = left + 'px';
+    inlineEditor.style.top = top + 'px';
+    inlineTextarea.value = sel.text;
+    inlineEditor.classList.add('show');
+    setTimeout(() => inlineTextarea.focus(), 20);
+  }
+
+  function closeInlineEditor() {
+    inlineEditor.classList.remove('show');
+  }
+
+  inlineTextarea.addEventListener('input', (e) => {
+    const sel = getSelectedLayer();
+    if (!sel) return;
+    sel.text = e.target.value;
+    layerTextEl.value = sel.text;
+    render();
+    renderLayerList();
+  });
+
+  document.getElementById('btnInlineDone').addEventListener('click', closeInlineEditor);
+  document.getElementById('btnEditInline').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openInlineEditor();
+  });
 
   function clientToCanvas(clientX, clientY) {
     const rect = canvasWrap.getBoundingClientRect();
@@ -1150,6 +1230,8 @@
   }
 
   canvasWrap.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.inline-editor')) return;
+    closeInlineEditor();
     if (e.target.closest('.sel-toolbar')) return;
     if (e.target === resizeHandle) {
       const sel = getSelectedLayer();
@@ -1175,6 +1257,8 @@
       }
     }
     if (hit) {
+      wasAlreadySelected = (state.selectedId === hit.id);
+      didDragMove = false;
       state.selectedId = hit.id;
       pushHistory();
       dragMode = 'move';
@@ -1184,9 +1268,14 @@
       syncAll();
     } else {
       // 빈 배경 터치 시에는 세로 스크롤이 자연스럽게 되도록 캡처하지 않음
+      wasAlreadySelected = false;
       state.selectedId = null;
       syncAll();
     }
+  });
+
+  canvasWrap.addEventListener('dblclick', () => {
+    if (getSelectedLayer()) openInlineEditor();
   });
 
   canvasWrap.addEventListener('pointermove', (e) => {
@@ -1196,6 +1285,7 @@
 
     if (dragMode === 'move') {
       const pt = clientToCanvas(e.clientX, e.clientY);
+      if (Math.hypot(pt.x - dragStart.px, pt.y - dragStart.py) > 10) didDragMove = true;
       const { w, h } = getCanvasSize();
       let nx = dragStart.lx + (pt.x - dragStart.px);
       let ny = dragStart.ly + (pt.y - dragStart.py);
@@ -1220,10 +1310,12 @@
   });
 
   canvasWrap.addEventListener('pointerup', () => {
+    const shouldOpenInline = (dragMode === 'move' && wasAlreadySelected && !didDragMove);
     dragMode = null;
     canvasWrap.style.touchAction = 'pan-y';
     snapV.classList.remove('show');
     snapH.classList.remove('show');
+    if (shouldOpenInline) openInlineEditor();
   });
   canvasWrap.addEventListener('pointercancel', () => {
     dragMode = null;
