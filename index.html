@@ -348,6 +348,7 @@
     .studio {
       display: flex;
       flex-direction: column;
+      align-items: stretch;
       padding: 0;
       gap: 0;
       height: calc(100dvh - 48px);
@@ -368,6 +369,8 @@
     /* 하단 컨트롤 독 */
     .mobile-dock {
       order: 2;
+      width: 100%;
+      min-width: 0;
       background: #1e2025;
       border-top: 1px solid rgba(255,255,255,0.1);
       padding-bottom: env(safe-area-inset-bottom, 6px);
@@ -396,7 +399,7 @@
     }
     .card-title, .sub-label { display: none; }
 
-    .m-pane { display: none; max-height: 158px; overflow-y: auto; }
+    .m-pane { display: none; min-width: 0; max-height: 158px; overflow-y: auto; }
     .m-pane.active { display: block; }
 
     /* 모바일 가로 스크롤 최적화 */
