@@ -2,12 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>정다에몽 썸네일 스튜디오</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gowun+Batang:wght@400;700&family=Jua&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
 <style>
   :root {
     --bg: #f5f6f8;
@@ -28,21 +26,23 @@
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     min-height: 100%;
     overflow-x: clip;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* 상단 헤더 */
   .topbar {
     position: sticky; top: 0; z-index: 30;
-    min-height: 52px;
-    background: rgba(255,255,255,0.96);
+    min-height: 54px;
+    background: rgba(255,255,255,0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 8px 14px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
   }
   .brand {
-    display: flex; align-items: center; gap: 7px;
-    font-weight: 800; font-size: 15px; letter-spacing: -0.02em;
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; font-size: 16px; letter-spacing: -0.02em;
     white-space: nowrap;
   }
   .brand-badge {
@@ -51,22 +51,22 @@
     background: var(--accent-soft); color: var(--accent);
   }
   .top-actions {
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
   }
   .btn {
     border: 1px solid var(--border);
-    background: #fff; color: var(--text);
+    background: #fff;
+    color: var(--text);
     border-radius: 10px;
-    padding: 7px 11px;
-    font-size: 12.5px; font-weight: 600;
+    padding: 7px 12px;
+    font-size: 13px; font-weight: 600;
     cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px;
+    display: inline-flex; align-items: center; gap: 5px;
     transition: all 0.15s;
     font-family: inherit;
-    white-space: nowrap;
   }
   .btn:hover { background: #f8f9fb; }
-  .btn:active { transform: scale(0.96); }
+  .btn:active { transform: scale(0.97); }
   .btn.active {
     background: var(--accent-soft);
     border-color: var(--accent);
@@ -76,14 +76,15 @@
     background: #181a1f; color: #fff; border-color: #181a1f;
   }
   .btn-primary:hover { background: #2c303a; }
+  .btn-icon { padding: 7px 9px; }
 
-  /* PC 3단 레이아웃 */
+  /* 메인 스튜디오 그리드 */
   .studio {
     max-width: 1440px;
     margin: 0 auto;
     padding: 16px;
     display: grid;
-    grid-template-columns: 280px 1fr 350px;
+    grid-template-columns: 280px 1fr 340px;
     gap: 16px;
     align-items: start;
   }
@@ -98,19 +99,20 @@
   .card-title {
     font-size: 13px; font-weight: 800; color: var(--text);
     display: flex; align-items: center; justify-content: space-between;
-    margin: 0 0 10px 0;
+    margin: 0 0 12px 0;
   }
   .sub-label {
     font-size: 11px; font-weight: 700; color: var(--muted);
     margin: 12px 0 6px 0; display: block;
   }
 
-  /* 업로드 박스 */
+  /* 좌측 미디어 패널 */
   .upload-box {
-    display: block; width: 100%;
+    display: block;
+    width: 100%;
     border: 1.5px dashed #cfd4dc;
     border-radius: 12px;
-    padding: 14px 10px;
+    padding: 16px 12px;
     text-align: center;
     background: #fafbfc;
     cursor: pointer;
@@ -122,95 +124,114 @@
   .upload-desc { font-size: 11px; color: var(--muted); }
 
   .video-controls {
-    margin-top: 10px; padding: 10px;
-    background: #f8f9fb; border-radius: 12px;
-    border: 1px solid var(--border); display: none;
+    margin-top: 10px;
+    padding: 10px;
+    background: #f8f9fb;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: none;
   }
   .video-controls.show { display: block; }
   .video-preview-mini {
     width: 100%; border-radius: 8px; background: #000;
-    max-height: 150px; object-fit: contain; display: block; margin-bottom: 8px;
+    max-height: 180px; object-fit: contain; display: block; margin-bottom: 8px;
   }
 
-  .pill-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  /* 비율 칩 */
+  .pill-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
   .pill {
     padding: 7px 6px; border-radius: 9px;
     border: 1px solid var(--border); background: #fff;
     font-size: 12px; font-weight: 600; cursor: pointer;
-    text-align: center; font-family: inherit; white-space: nowrap;
+    text-align: center; font-family: inherit;
   }
-  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+  }
 
-  /* 중앙 캔버스 */
+  /* 중앙 캔버스 영역 */
   .canvas-stage {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 540px;
     background: #eceef2;
     border-radius: 20px;
-    padding: 18px 14px;
+    padding: 20px 12px;
     position: relative;
     overflow: hidden;
   }
   .canvas-wrap {
     position: relative;
     box-shadow: 0 18px 50px rgba(0,0,0,0.18);
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     touch-action: pan-y;
     user-select: none;
-    background: #181a1f;
+    background: #222;
   }
-  #mainCanvas { display: block; width: 100%; height: 100%; }
-  .overlay-layer { position: absolute; inset: 0; pointer-events: none; }
-
+  #mainCanvas {
+    display: block;
+    width: 100%; height: 100%;
+  }
+  .overlay-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
   .safe-grid {
-    position: absolute; left: 0; right: 0;
+    position: absolute;
+    left: 0; right: 0;
     top: 50%; transform: translateY(-50%);
+    /* 9:16 기준 3:4 피드 크롭 영역 (높이 75%) */
     height: 75%;
     border-top: 1.5px dashed rgba(255,255,255,0.75);
     border-bottom: 1.5px dashed rgba(255,255,255,0.75);
     box-shadow: 0 0 0 9999px rgba(0,0,0,0.22);
     display: none;
   }
+  .safe-grid.show { display: block; }
   .safe-grid-tag {
     position: absolute; right: 8px; top: 6px;
     background: rgba(0,0,0,0.65); color: #fff;
     font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
   }
-  .snap-line-v, .snap-line-h { position: absolute; background: #a29bfe; display: none; }
+  .snap-line-v, .snap-line-h {
+    position: absolute; background: #a29bfe; display: none;
+  }
   .snap-line-v { width: 1.5px; top: 0; bottom: 0; left: 50%; }
   .snap-line-h { height: 1.5px; left: 0; right: 0; top: 50%; }
   .snap-line-v.show, .snap-line-h.show { display: block; }
 
   .selection-box {
-    position: absolute; border: 2px solid #7c6bff; border-radius: 6px;
-    pointer-events: none; display: none;
+    position: absolute;
+    border: 2px solid #7c6bff;
+    border-radius: 4px;
+    pointer-events: none;
+    display: none;
   }
   .selection-box.show { display: block; }
   .sel-toolbar {
-    position: absolute; top: -38px; left: 50%; transform: translateX(-50%);
-    background: #fff; border: 1px solid var(--border); border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.14);
-    display: flex; gap: 2px; padding: 3px; pointer-events: auto;
+    position: absolute;
+    top: -36px; left: 50%; transform: translateX(-50%);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    display: flex; gap: 2px; padding: 3px;
+    pointer-events: auto;
   }
   .sel-toolbar button {
     border: none; background: transparent; cursor: pointer;
-    padding: 4px 8px; border-radius: 7px; font-size: 13px;
+    padding: 4px 7px; border-radius: 6px; font-size: 13px;
   }
   .sel-toolbar button:hover { background: #f2f3f7; }
-  .resize-handle {
-    position: absolute; right: -8px; bottom: -8px;
-    width: 18px; height: 18px; background: #fff;
-    border: 2.5px solid #7c6bff; border-radius: 50%;
-    pointer-events: auto; cursor: nwse-resize;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  }
-
-  /* 인라인 편집창 */
   .inline-editor {
-    position: absolute; z-index: 25; display: none;
-    background: rgba(255,255,255,0.97);
-    border: 2px solid #7c6bff; border-radius: 12px;
+    position: absolute;
+    z-index: 25;
+    display: none;
+    background: rgba(255,255,255,0.96);
+    border: 2px solid #7c6bff;
+    border-radius: 12px;
     padding: 8px 10px;
     box-shadow: 0 10px 28px rgba(0,0,0,0.28);
     pointer-events: auto;
@@ -218,97 +239,170 @@
   .inline-editor.show { display: block; }
   .inline-editor textarea {
     width: 100%; min-height: 58px;
-    border: none; outline: none; resize: none; background: transparent;
+    border: none; outline: none; resize: none;
+    background: transparent;
     font-family: inherit; font-size: 15px; font-weight: 700;
     color: #181a1f; line-height: 1.4;
   }
-  .inline-editor-bar { display: flex; justify-content: flex-end; margin-top: 4px; }
+  .inline-editor-bar {
+    display: flex; justify-content: flex-end; margin-top: 4px;
+  }
   .inline-editor-bar button {
     border: none; background: #7c6bff; color: #fff;
-    font-size: 11px; font-weight: 700; padding: 5px 12px; border-radius: 7px; cursor: pointer;
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 7px; cursor: pointer;
+  }
+  .resize-handle {
+    position: absolute;
+    right: -8px; bottom: -8px;
+    width: 18px; height: 18px;
+    background: #fff;
+    border: 2.5px solid #7c6bff;
+    border-radius: 50%;
+    pointer-events: auto;
+    cursor: nwse-resize;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .stage-hint {
+    margin-top: 10px;
+    font-size: 11px; color: var(--muted);
+    text-align: center;
   }
 
-  .stage-hint { margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center; }
-
-  /* 레이어 목록 */
-  .layer-list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
+  /* 우측 패널: 레이어 & 속성 */
+  .right-col {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .layer-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 190px; overflow-y: auto;
+  }
   .layer-item {
     display: flex; align-items: center; gap: 8px;
-    padding: 7px 10px; border-radius: 10px;
-    border: 1px solid transparent; background: #f8f9fb; cursor: pointer;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: #f8f9fb;
+    cursor: pointer;
+    transition: 0.12s;
   }
-  .layer-item.active { background: var(--accent-soft); border-color: #c7befd; }
-  .layer-dot { width: 15px; height: 15px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
-  .layer-name { flex: 1; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .layer-mini-btns { display: flex; gap: 2px; }
+  .layer-item:hover { background: #f1f3f7; }
+  .layer-item.active {
+    background: var(--accent-soft);
+    border-color: #c7befd;
+  }
+  .layer-dot {
+    width: 16px; height: 16px; border-radius: 5px;
+    border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0;
+  }
+  .layer-name {
+    flex: 1; font-size: 13px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .layer-mini-btns {
+    display: flex; gap: 2px;
+  }
   .layer-mini-btns button {
     border: none; background: transparent; cursor: pointer;
-    padding: 3px 5px; border-radius: 6px; font-size: 11px; color: var(--muted);
+    padding: 3px 5px; border-radius: 6px; font-size: 12px; color: var(--muted);
   }
+  .layer-mini-btns button:hover { background: rgba(0,0,0,0.06); color: var(--text); }
 
-  /* 폰트 & 모양 칩 */
-  .font-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .font-btn {
-    border: 1.5px solid var(--border); background: #fff;
-    border-radius: 10px; padding: 7px 6px; cursor: pointer;
-    text-align: center; font-size: 12.5px; white-space: nowrap;
+  /* 텍스트 입력 */
+  .text-editor {
+    width: 100%;
+    min-height: 70px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    resize: vertical;
+    outline: none;
   }
-  .font-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .text-editor:focus { border-color: var(--accent); }
 
-  .shape-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  /* 모양 그리드 */
+  .shape-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
   .shape-btn {
-    border: 1.5px solid var(--border); background: #fafbfc;
-    border-radius: 10px; padding: 6px 3px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit;
+    border: 1.5px solid var(--border);
+    background: #fafbfc;
+    border-radius: 11px;
+    padding: 7px 4px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    transition: 0.12s;
+    font-family: inherit;
   }
-  .shape-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+  .shape-btn:hover { border-color: #c7befd; }
+  .shape-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
   .shape-preview {
-    width: 44px; height: 26px; border-radius: 6px;
+    width: 48px; height: 30px; border-radius: 6px;
     display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: 800; overflow: hidden;
+    font-size: 10px; font-weight: 800; line-height: 1.1;
+    overflow: hidden;
   }
-  .shape-label { font-size: 10px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .shape-label { font-size: 10.5px; font-weight: 700; color: var(--text); }
 
-  .color-grid { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  /* 색상 팔레트 */
+  .color-grid {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center;
+  }
   .color-dot {
     width: 24px; height: 24px; border-radius: 50%;
-    border: 1.5px solid rgba(0,0,0,0.14); cursor: pointer; flex-shrink: 0;
+    border: 1.5px solid rgba(0,0,0,0.14);
+    cursor: pointer; transition: transform 0.12s;
+    position: relative;
   }
-  .color-dot.active { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+  .color-dot:hover { transform: scale(1.1); }
+  .color-dot.active {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
   .color-picker-wrap {
-    position: relative; width: 24px; height: 24px; border-radius: 50%;
-    border: 1.5px dashed #aaa; display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700; cursor: pointer; overflow: hidden; flex-shrink: 0;
+    position: relative; width: 24px; height: 24px;
+    border-radius: 50%; border: 1.5px dashed #aaa;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; cursor: pointer; overflow: hidden;
   }
-  .color-picker-wrap input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .color-picker-wrap input {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer;
+  }
 
+  /* 정렬 & 슬라이더 */
+  .align-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
   .slider-row {
-    display: grid; grid-template-columns: 58px 1fr 40px;
-    align-items: center; gap: 8px; margin-top: 8px; font-size: 12px;
+    display: grid; grid-template-columns: 62px 1fr 42px;
+    align-items: center; gap: 8px;
+    margin-top: 8px; font-size: 12px;
   }
   .slider-row label { color: var(--muted); font-weight: 600; }
-  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .slider-row input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
   .slider-val { text-align: right; font-weight: 700; font-size: 12px; }
 
-  .text-editor {
-    width: 100%; min-height: 58px;
-    border: 1px solid var(--border); border-radius: 10px;
-    padding: 8px 10px; font-family: inherit; font-size: 13.5px; font-weight: 600;
-    resize: vertical; outline: none;
+  /* 저장된 내 스타일 칩 */
+  .saved-styles {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
   }
-
-  .saved-styles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .saved-chip {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 4px 8px; border-radius: 999px;
     border: 1px solid var(--border); background: #fff;
     font-size: 11px; font-weight: 700; cursor: pointer;
   }
+  .saved-chip span.del { color: var(--muted); font-weight: 400; }
+  .saved-chip span.del:hover { color: var(--danger); }
 
-  /* 모바일 전용 인스타 스토리형 하단 독 (PC에서는 숨김) */
-  .mobile-tabbar { display: none; }
-
-  /* 저장 모달 */
+  /* iOS / 다운로드 모달 */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 60;
     background: rgba(0,0,0,0.65);
@@ -319,114 +413,27 @@
     background: #fff; border-radius: 18px; max-width: 420px; width: 100%;
     padding: 16px; text-align: center;
   }
-  .modal-card img { max-height: 60vh; max-width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 10px 0; }
+  .modal-card img {
+    max-height: 62vh; max-width: 100%; border-radius: 10px;
+    border: 1px solid var(--border); margin: 10px 0;
+  }
 
-  /* ===== 모바일: 인스타 스토리 에디터 레이아웃 ===== */
+  /* 모바일 대응 */
   @media (max-width: 1024px) {
-    body {
-      background: #141518;
-      color: #fff;
-    }
-    .topbar {
-      background: rgba(20,21,24,0.95);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      color: #fff;
-      padding: 6px 10px;
-      min-height: 48px;
-    }
-    .brand-badge { display: none; }
-    .brand { font-size: 13.5px; }
-    .topbar .btn {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(255,255,255,0.14);
-      color: #fff;
-      padding: 5px 9px; font-size: 11.5px;
-    }
-    .topbar .btn.active { background: var(--accent); border-color: var(--accent); }
-    .topbar .btn-primary { background: #fff; color: #111; border-color: #fff; }
-
     .studio {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      padding: 0;
-      gap: 0;
-      height: calc(100dvh - 48px);
-      overflow: hidden;
+      grid-template-columns: 1fr;
+      padding: 10px;
+      gap: 12px;
     }
-
-    /* 캔버스가 화면 상단을 꽉 채워 항상 보임 */
-    .canvas-stage {
-      order: 1;
-      flex: 1;
-      min-height: 0;
-      background: #141518;
-      border-radius: 0;
-      padding: 8px 12px;
-    }
-    .stage-hint { display: none; }
-
-    /* 하단 컨트롤 독 */
-    .mobile-dock {
-      order: 2;
+    .topbar { padding: 8px 12px; }
+    .brand { font-size: 14px; }
+    .top-actions {
       width: 100%;
-      min-width: 0;
-      background: #1e2025;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: env(safe-area-inset-bottom, 6px);
-      display: flex;
-      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
     }
-    .mobile-tabbar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .m-tab {
-      border: none; background: transparent; color: #9aa0ab;
-      padding: 8px 4px; font-size: 11px; font-weight: 700;
-      cursor: pointer; font-family: inherit;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
-    .m-tab.active { color: #fff; border-bottom: 2px solid #8c7ae6; }
-
-    /* 모바일에서는 선택된 탭 섹션만 콤팩트하게 표시 */
-    .left-panel, .right-col { display: contents; }
-    .card {
-      background: transparent; border: none; box-shadow: none;
-      padding: 10px 12px; border-radius: 0;
-      color: #fff;
-    }
-    .card-title, .sub-label { display: none; }
-
-    .m-pane { display: none; min-width: 0; max-height: 158px; overflow-y: auto; }
-    .m-pane.active { display: block; }
-
-    /* 모바일 가로 스크롤 최적화 */
-    .font-grid, .shape-grid {
-      display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px;
-      padding-bottom: 4px;
-    }
-    .font-btn, .shape-btn {
-      flex: 0 0 auto;
-      background: rgba(255,255,255,0.08);
-      border-color: rgba(255,255,255,0.12);
-      color: #fff;
-    }
-    .shape-label { color: #e6e8ec; }
-    .font-btn.active, .shape-btn.active {
-      background: #fff; color: #111; border-color: #fff;
-    }
-    .shape-btn.active .shape-label { color: #111; }
-    .color-grid { flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; }
-    .color-dot { width: 28px; height: 28px; }
-    .slider-row label { color: #b8bec9; }
-    .layer-item { background: rgba(255,255,255,0.08); color: #fff; }
-    .layer-item.active { background: rgba(108,92,231,0.35); }
-    .upload-box { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2); color: #fff; padding: 10px; }
-    .upload-desc { color: #aaa; }
-    .pill { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.14); color: #fff; }
-    .text-editor { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #fff; }
+    .top-actions .btn { padding: 6px 10px; font-size: 12px; }
+    .canvas-stage { min-height: auto; padding: 16px 22px; }
   }
 </style>
 </head>
@@ -434,24 +441,69 @@
 
 <header class="topbar">
   <div class="brand">
-    <span>✨ 정다에몽 스튜디오</span>
+    <span>✨ 정다에몽 썸네일 스튜디오</span>
     <span class="brand-badge">@jungda_emong</span>
   </div>
   <div class="top-actions">
-    <button class="btn" id="btnUndo">↩</button>
-    <button class="btn active" id="btnSafeGrid">3:4선</button>
-    <button class="btn btn-primary" id="btnDownload">⬇ 저장</button>
+    <button class="btn" id="btnUndo" title="실행 취소">↩ 취소</button>
+    <button class="btn active" id="btnSafeGrid" title="인스타 3:4 피드 안전선">📐 3:4 그리드</button>
+    <button class="btn" id="btnReset">초기화</button>
+    <button class="btn btn-primary" id="btnDownload">⬇ 이미지 저장</button>
   </div>
 </header>
 
 <main class="studio">
-  <!-- 중앙 캔버스 (모바일에서 최상단 배치되도록 order 제어) -->
+  <!-- 좌측: 배경 미디어 & 비율 -->
+  <section class="card">
+    <h2 class="card-title">🎬 배경 & 비율</h2>
+
+    <span class="sub-label" style="margin-top:0;">캔버스 비율</span>
+    <div class="pill-group" id="ratioGroup">
+      <button class="pill active" data-ratio="9:16">릴스 9:16</button>
+      <button class="pill" data-ratio="3:4">피드 3:4</button>
+      <button class="pill" data-ratio="1:1">정방형 1:1</button>
+    </div>
+
+    <span class="sub-label">영상 또는 사진 불러오기</span>
+    <label class="upload-box" id="uploadLabel">
+      <input type="file" id="mediaInput" accept="video/*,image/*" />
+      <div class="upload-title">📁 영상 / 사진 선택</div>
+      <div class="upload-desc">릴스 영상을 올리면 원하는 장면을 멈춰<br>그대로 썸네일 배경으로 쓸 수 있어요</div>
+    </label>
+
+    <div class="video-controls" id="videoControls">
+      <video id="sourceVideo" class="video-preview-mini" playsinline muted></video>
+      <div class="slider-row" style="margin-top:4px; grid-template-columns: 44px 1fr 44px;">
+        <label>구간</label>
+        <input type="range" id="videoSeek" min="0" max="100" step="0.05" value="0" />
+        <span class="slider-val" id="videoTime">0.0s</span>
+      </div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button class="btn" id="btnPlayPause" style="flex:1; justify-content:center;">▶ 재생</button>
+        <button class="btn btn-primary" id="btnCaptureFrame" style="flex:1.4; justify-content:center;">📸 이 장면 배경으로</button>
+      </div>
+    </div>
+
+    <span class="sub-label">배경 톤 보정 (글씨 잘 보이게)</span>
+    <div class="slider-row">
+      <label>어둡기</label>
+      <input type="range" id="bgDim" min="0" max="65" value="12" />
+      <span class="slider-val" id="bgDimVal">12%</span>
+    </div>
+    <div class="slider-row">
+      <label>흐림</label>
+      <input type="range" id="bgBlur" min="0" max="20" value="0" />
+      <span class="slider-val" id="bgBlurVal">0px</span>
+    </div>
+  </section>
+
+  <!-- 중앙: 인터랙티브 캔버스 -->
   <section class="canvas-stage" id="canvasStage">
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="mainCanvas"></canvas>
       <div class="overlay-layer">
-        <div class="safe-grid" id="safeGrid">
-          <span class="safe-grid-tag">3:4 노출 영역</span>
+        <div class="safe-grid show" id="safeGrid">
+          <span class="safe-grid-tag">인스타 프로필 3:4 노출 영역</span>
         </div>
         <div class="snap-line-v" id="snapV"></div>
         <div class="snap-line-h" id="snapH"></div>
@@ -471,115 +523,51 @@
         </div>
       </div>
     </div>
-    <div class="stage-hint">💡 캔버스 위 텍스트를 탭해서 이동 · 한 번 더 탭하면 바로 글씨를 수정할 수 있어요!</div>
+    <div class="stage-hint">💡 캔버스 위 텍스트를 손가락이나 마우스로 끌어서 이동하고, 모서리 동그라미로 크기를 조절하세요!</div>
   </section>
 
-  <!-- 모바일 전용 하단 탭바 + 패널 컨테이너 -->
-  <div class="mobile-dock" id="mobileDock">
-    <div class="mobile-tabbar" id="mobileTabbar">
-      <button class="m-tab active" data-mtab="font"><span>Aa</span><span>폰트</span></button>
-      <button class="m-tab" data-mtab="style"><span>⬛</span><span>박스</span></button>
-      <button class="m-tab" data-mtab="color"><span>🎨</span><span>색상</span></button>
-      <button class="m-tab" data-mtab="size"><span>📏</span><span>크기</span></button>
-      <button class="m-tab" data-mtab="media"><span>🎬</span><span>배경/층</span></button>
-    </div>
-
-    <!-- 좌측(PC) / 배경탭(모바일) -->
-    <section class="card m-pane" data-mpane="media">
-      <h2 class="card-title">🎬 배경 & 비율</h2>
-      <div class="pill-group" id="ratioGroup" style="margin-bottom:8px;">
-        <button class="pill active" data-ratio="9:16">릴스 9:16</button>
-        <button class="pill" data-ratio="3:4">피드 3:4</button>
-        <button class="pill" data-ratio="1:1">정방형 1:1</button>
-      </div>
-      <label class="upload-box">
-        <input type="file" id="mediaInput" accept="video/*,image/*" />
-        <div class="upload-title">📁 영상 / 사진 불러오기</div>
-        <div class="upload-desc">릴스 영상에서 원하는 장면만 멈춰 배경으로 쓸 수 있어요</div>
-      </label>
-      <div class="video-controls" id="videoControls">
-        <video id="sourceVideo" class="video-preview-mini" playsinline muted></video>
-        <div class="slider-row" style="margin-top:4px; grid-template-columns: 40px 1fr 42px;">
-          <label>구간</label>
-          <input type="range" id="videoSeek" min="0" max="100" step="0.05" value="0" />
-          <span class="slider-val" id="videoTime">0.0s</span>
-        </div>
-        <div style="display:flex; gap:6px; margin-top:6px;">
-          <button class="btn" id="btnPlayPause" style="flex:1; justify-content:center;">▶ 재생</button>
-          <button class="btn btn-primary" id="btnCaptureFrame" style="flex:1.4; justify-content:center;">📸 이 장면 배경으로</button>
-        </div>
-      </div>
-      <div class="slider-row">
-        <label>어둡게</label>
-        <input type="range" id="bgDim" min="0" max="65" value="12" />
-        <span class="slider-val" id="bgDimVal">12%</span>
-      </div>
-      <div class="slider-row">
-        <label>흐림</label>
-        <input type="range" id="bgBlur" min="0" max="20" value="0" />
-        <span class="slider-val" id="bgBlurVal">0px</span>
-      </div>
-    </section>
-
-    <!-- 레이어 패널 -->
-    <section class="card m-pane" data-mpane="media">
+  <!-- 우측: 속성 커스텀 -->
+  <section class="right-col">
+    <!-- 속성 패널 -->
+    <div class="card" id="propsCard">
       <h2 class="card-title">
-        <span>📚 레이어</span>
+        <span>🎨 텍스트 · 스타일</span>
         <button class="btn" id="btnAddLayer" style="padding:4px 10px; font-size:12px;">+ 글자 추가</button>
       </h2>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <span style="font-size:11px; color:var(--muted);">클릭해서 레이어 선택</span>
-        <button class="btn" id="btnAddLayerMobile" style="padding:4px 10px; font-size:11.5px;">+ 새 글자 추가</button>
-      </div>
-      <div class="layer-list" id="layerList"></div>
-    </section>
 
-    <!-- 폰트 패널 -->
-    <section class="card m-pane active" data-mpane="font">
-      <h2 class="card-title">🔤 폰트 & 문구</h2>
-      <span class="sub-label" style="margin-top:0;">인스타 감성 폰트</span>
-      <div class="font-grid" id="fontGrid"></div>
-      <span class="sub-label">문구 입력 (캔버스 글씨 두 번 탭해도 수정돼요)</span>
-      <textarea class="text-editor" id="layerText" placeholder="여기에 문구를 입력하세요"></textarea>
-    </section>
+      <textarea class="text-editor" id="layerText" placeholder="문구를 입력하세요. (엔터로 줄바꿈 가능)"></textarea>
 
-    <!-- 박스 모양 패널 -->
-    <section class="card m-pane" data-mpane="style">
-      <h2 class="card-title">⬛ 박스 스타일</h2>
+      <span class="sub-label">모양 (탭해서 스타일 바꾸기)</span>
       <div class="shape-grid" id="shapeGrid"></div>
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px;">
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
         <span class="sub-label" style="margin:0;">내 저장 스타일</span>
         <button class="btn" id="btnSaveStyle" style="padding:3px 9px; font-size:11px;">+ 현재 스타일 저장</button>
       </div>
       <div class="saved-styles" id="savedStyles"></div>
-    </section>
 
-    <!-- 색상 패널 -->
-    <section class="card m-pane" data-mpane="color">
-      <h2 class="card-title">🎨 색상</h2>
+      <span class="sub-label">강조색 / 글자색</span>
       <div class="color-grid" id="colorGrid"></div>
-    </section>
 
-    <!-- 크기/정렬 패널 -->
-    <section class="card m-pane" data-mpane="size">
-      <h2 class="card-title">📏 크기 · 정렬 · 비율</h2>
-      <div class="pill-group" id="alignGroup" style="margin-bottom:6px;">
+      <span class="sub-label">정렬</span>
+      <div class="align-group" id="alignGroup">
         <button class="pill" data-align="left">왼쪽</button>
         <button class="pill active" data-align="center">가운데</button>
         <button class="pill" data-align="right">오른쪽</button>
       </div>
+
       <div class="slider-row">
         <label>크기</label>
-        <input type="range" id="propSize" min="20" max="110" value="46" />
-        <span class="slider-val" id="propSizeVal">46</span>
+        <input type="range" id="propSize" min="20" max="110" value="44" />
+        <span class="slider-val" id="propSizeVal">44</span>
       </div>
       <div class="slider-row">
         <label>굵기</label>
-        <input type="range" id="propWeight" min="400" max="900" step="100" value="700" />
+        <input type="range" id="propWeight" min="300" max="900" step="100" value="700" />
         <span class="slider-val" id="propWeightVal">700</span>
       </div>
       <div class="slider-row">
-        <label>세로길게</label>
+        <label>세로 길게</label>
         <input type="range" id="propStretch" min="85" max="155" step="5" value="100" />
         <span class="slider-val" id="propStretchVal">100%</span>
       </div>
@@ -588,15 +576,15 @@
         <input type="range" id="propOpacity" min="40" max="100" step="5" value="100" />
         <span class="slider-val" id="propOpacityVal">100%</span>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
-<!-- 저장 모달 -->
+<!-- 저장 모달 (iOS Safari 사진첩 저장 지원) -->
 <div class="modal-backdrop" id="saveModal">
   <div class="modal-card">
-    <h3 style="margin:0 0 4px 0; font-size:16px; color:#181a1f;">🎉 썸네일이 완성됐어요!</h3>
-    <p style="margin:0; font-size:12px; color:#767c88;">PC는 자동 저장되고, 아이폰에서는 이미지를 꾹 눌러 '사진 앱에 저장'하세요.</p>
+    <h3 style="margin:0 0 4px 0; font-size:16px;">🎉 썸네일이 완성됐어요!</h3>
+    <p style="margin:0; font-size:12px; color:var(--muted);">PC에서는 자동 다운로드되고, 아이폰에서는 아래 이미지를 꾹 눌러 '사진 앱에 저장'하세요.</p>
     <img id="exportImg" alt="완성된 썸네일" />
     <div style="display:flex; gap:8px;">
       <button class="btn" id="btnCloseModal" style="flex:1; justify-content:center;">닫기</button>
@@ -607,37 +595,22 @@
 
 <script>
 (() => {
-  // ===== 1. 프리셋 정의 =====
+  // ===== 1. 상수 및 프리셋 정의 =====
   const RATIOS = {
     '9:16': { w: 1080, h: 1920 },
     '3:4':  { w: 1080, h: 1440 },
     '1:1':  { w: 1080, h: 1080 },
   };
 
-  // 인스타 스토리 스타일 6종 무료 웹폰트
-  const FONTS = [
-    { id: 'deco',      name: 'Deco 깔끔',    family: "'Pretendard', sans-serif" },
-    { id: 'bubble',    name: 'Bubble 둥근',  family: "'Jua', sans-serif" },
-    { id: 'signature', name: 'Signature 손', family: "'Nanum Pen Script', cursive" },
-    { id: 'classic',   name: 'Classic 명조', family: "'Gowun Batang', serif" },
-    { id: 'squeeze',   name: 'Squeeze 굵게', family: "'Black Han Sans', sans-serif" },
-    { id: 'poster',    name: 'Poster 각진',  family: "'Do Hyeon', sans-serif" },
-  ];
-
   const PALETTE = [
-    '#FFFFFF', '#111111', '#E8FF00', '#5EC8F2', '#FF1F8F',
-    '#9B7A3E', '#7CFF33', '#00E5FF', '#8B5CF6', '#333333', '#E2E4E9'
+    '#9B7A3E', '#111111', '#333333', '#7A7A7A', '#E2E4E9', '#FFFFFF',
+    '#00E5FF', '#E8FF00', '#7CFF33', '#FF1F8F', '#8B5CF6', '#5EC8F2'
   ];
 
   const SHAPES = [
-    { id: 'none',      name: '글씨만',     previewBg: '#222',    previewFg: '#fff', text: 'Aa' },
-    { id: 'colorbox',  name: 'Deco박스',   previewBg: '#FFFFFF', previewFg: '#111', text: '박스' },
-    { id: 'capsule',   name: 'Bubble캡슐', previewBg: '#FFFFFF', previewFg: '#111', text: '캡슐' },
-    { id: 'linebox',   name: '줄박스',     previewBg: '#E8FF00', previewFg: '#111', text: '줄박스' },
-    { id: 'borderbox', name: '테두리',     previewBg: '#222',    previewFg: '#00E5FF', text: '테두리' },
-    { id: 'underline', name: '형광밑줄',   previewBg: '#222',    previewFg: '#E8FF00', text: '밑줄' },
-    { id: 'glass',     name: '글라스',     previewBg: 'rgba(255,255,255,0.28)', previewFg: '#fff', text: '글라스' },
-    { id: 'outline',   name: '외곽선',     previewBg: '#222',    previewFg: '#5EC8F2', text: '윤곽선' },
+    { id: 'none',    name: '글씨만',   previewBg: '#222',    previewFg: '#fff', text: 'Aa' },
+    { id: 'capsule', name: '버블 캡슐', previewBg: '#FFFFFF', previewFg: '#111', text: '캡슐' },
+    { id: 'linebox', name: '줄 박스',   previewBg: '#E8FF00', previewFg: '#111', text: '줄박스' },
   ];
 
   // ===== 2. 상태 관리 =====
@@ -647,56 +620,58 @@
     bgImage: null,
     bgDim: 12,
     bgBlur: 0,
-    selectedId: 'l2',
+    selectedId: null,
     layers: [
       {
         id: 'l1',
-        text: '이건 본문 텍스트로!',
-        font: 'deco',
+        text: '초보 크리에이터라면',
         shape: 'none',
         color: '#FFFFFF',
         align: 'center',
-        size: 46,
+        size: 42,
         weight: 600,
         stretch: 100,
         opacity: 100,
         x: 540,
-        y: 640,
+        y: 520,
       },
       {
         id: 'l2',
         text: '이건 포인트 문구',
-        font: 'bubble',
         shape: 'capsule',
         color: '#FFFFFF',
         align: 'center',
-        size: 52,
+        size: 50,
         weight: 700,
         stretch: 100,
         opacity: 100,
         x: 540,
-        y: 860,
+        y: 840,
       },
       {
         id: 'l3',
-        text: '보통 내가 쓰는 텍스트',
-        font: 'deco',
-        shape: 'colorbox',
-        color: '#FFFFFF',
+        text: '조회수 터지는\n릴스 썸네일 공식',
+        shape: 'linebox',
+        color: '#E8FF00',
         align: 'center',
-        size: 46,
-        weight: 700,
+        size: 50,
+        weight: 800,
         stretch: 100,
         opacity: 100,
         x: 540,
-        y: 1080,
+        y: 1180,
       }
     ]
   };
+  state.selectedId = 'l2';
 
   let history = [];
   function pushHistory() {
-    const snap = JSON.stringify({ ratio: state.ratio, layers: state.layers, selectedId: state.selectedId });
+    const snap = JSON.stringify({
+      ratio: state.ratio,
+      layers: state.layers,
+      selectedId: state.selectedId,
+    });
     if (history[history.length - 1] !== snap) {
       history.push(snap);
       if (history.length > 30) history.shift();
@@ -718,83 +693,23 @@
   const layerTextEl = document.getElementById('layerText');
   const inlineEditor = document.getElementById('inlineEditor');
   const inlineTextarea = document.getElementById('inlineTextarea');
-  const fontGridEl = document.getElementById('fontGrid');
   const shapeGridEl = document.getElementById('shapeGrid');
   const colorGridEl = document.getElementById('colorGrid');
   const savedStylesEl = document.getElementById('savedStyles');
 
-  // ===== 4. PC / 모바일 레이아웃 재배치 =====
-  // PC에서는 좌-중-우 3단 배치, 모바일에서는 모바일 독 안에 탭으로 배치
-  const mobileDock = document.getElementById('mobileDock');
-  const studioEl = document.querySelector('.studio');
-  const mediaPane = document.querySelector('[data-mpane="media"]');
-  const layerPane = document.querySelectorAll('[data-mpane="media"]')[1];
-  const fontPane = document.querySelector('[data-mpane="font"]');
-  const stylePane = document.querySelector('[data-mpane="style"]');
-  const colorPane = document.querySelector('[data-mpane="color"]');
-  const sizePane = document.querySelector('[data-mpane="size"]');
-
-  let pcRightCol = null;
-  let pcLeftCol = null;
-
-  function updateResponsiveLayout() {
-    const isMobile = window.innerWidth <= 1024;
-    if (!isMobile) {
-      if (!pcLeftCol) {
-        pcLeftCol = document.createElement('div');
-        pcLeftCol.style.display = 'flex';
-        pcLeftCol.style.flexDirection = 'column';
-        pcLeftCol.style.gap = '12px';
-        pcRightCol = document.createElement('div');
-        pcRightCol.style.display = 'flex';
-        pcRightCol.style.flexDirection = 'column';
-        pcRightCol.style.gap = '12px';
-      }
-      if (mediaPane.parentElement !== pcLeftCol) {
-        pcLeftCol.appendChild(mediaPane);
-        pcLeftCol.appendChild(layerPane);
-        pcRightCol.appendChild(fontPane);
-        pcRightCol.appendChild(stylePane);
-        pcRightCol.appendChild(colorPane);
-        pcRightCol.appendChild(sizePane);
-        studioEl.insertBefore(pcLeftCol, canvasStage);
-        studioEl.appendChild(pcRightCol);
-        mobileDock.style.display = 'none';
-      }
-    } else {
-      if (mediaPane.parentElement !== mobileDock) {
-        mobileDock.style.display = 'flex';
-        mobileDock.appendChild(mediaPane);
-        mobileDock.appendChild(layerPane);
-        mobileDock.appendChild(fontPane);
-        mobileDock.appendChild(stylePane);
-        mobileDock.appendChild(colorPane);
-        mobileDock.appendChild(sizePane);
-        pcLeftCol?.remove();
-        pcRightCol?.remove();
-      }
-    }
+  // ===== 4. 유틸리티 =====
+  function getCanvasSize() {
+    return RATIOS[state.ratio];
   }
-
-  // 모바일 하단 탭 전환
-  document.querySelectorAll('.m-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      const target = tab.dataset.mtab;
-      document.querySelectorAll('.m-tab').forEach(t => t.classList.toggle('active', t === tab));
-      document.querySelectorAll('.m-pane').forEach(p => p.classList.toggle('active', p.dataset.mpane === target));
-    });
-  });
-
-  // ===== 5. 유틸리티 =====
-  function getCanvasSize() { return RATIOS[state.ratio]; }
-  function getSelectedLayer() { return state.layers.find(l => l.id === state.selectedId) || null; }
-  function getFontFamily(fontId) {
-    return (FONTS.find(f => f.id === fontId) || FONTS[0]).family;
+  function getSelectedLayer() {
+    return state.layers.find(l => l.id === state.selectedId) || null;
   }
   function isLightColor(hex) {
     if (!hex || !hex.startsWith('#')) return false;
     const c = hex.substring(1);
-    const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+    const r = parseInt(c.substr(0,2),16);
+    const g = parseInt(c.substr(2,2),16);
+    const b = parseInt(c.substr(4,2),16);
     return (r*0.299 + g*0.587 + b*0.114) > 165;
   }
 
@@ -802,20 +717,21 @@
     const { w, h } = getCanvasSize();
     canvas.width = w;
     canvas.height = h;
+    const stageW = canvasStage.clientWidth || window.innerWidth - 32;
     const isMobile = window.innerWidth <= 1024;
-    const stageW = canvasStage.clientWidth || window.innerWidth - 24;
-    const stageH = isMobile ? (canvasStage.clientHeight - 16) : Math.max(window.innerHeight - 190, 480);
-    const maxW = isMobile ? Math.min(stageW - 16, 400) : Math.min(stageW - 28, 440);
-    const maxH = Math.max(220, stageH);
+    const maxW = isMobile ? Math.min(stageW - 24, 340) : Math.min(stageW - 28, 440);
+    const maxH = isMobile ? 640 : Math.max(window.innerHeight - 210, 480);
     const scale = Math.min(maxW / w, maxH / h);
-    const dispW = Math.max(160, Math.round(w * scale));
+    const dispW = Math.max(200, Math.round(w * scale));
     const dispH = Math.round(dispW * (h / w));
     canvasWrap.style.width = dispW + 'px';
     canvasWrap.style.height = dispH + 'px';
+
     safeGrid.style.display = (state.showSafeGrid && state.ratio === '9:16') ? 'block' : 'none';
   }
 
-  // ===== 6. 렌더링 엔진 =====
+  // ===== 5. 레이어별 렌더링 엔진 (Canvas 2D) =====
+  // 각 레이어의 바운딩 박스를 반환해 선택 박스/드래그와 1:1 동기화
   let layerBounds = {};
 
   function roundRectPath(c, x, y, w, h, r) {
@@ -831,13 +747,199 @@
 
   function measureLayerLines(layer) {
     const lines = (layer.text || ' ').split('\n');
-    const fontFamily = getFontFamily(layer.font);
-    const sizeScale = layer.font === 'signature' ? 1.25 : 1;
-    const effSize = Math.round(layer.size * sizeScale);
-    ctx.font = `${layer.weight} ${effSize}px ${fontFamily}`;
+    const fontFamily = `'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif`;
+    ctx.font = `${layer.weight} ${layer.size}px ${fontFamily}`;
     const widths = lines.map(line => ctx.measureText(line || ' ').width);
     const maxW = Math.max(...widths, 40);
-    return { lines, widths, maxW, fontFamily, effSize };
+    return { lines, widths, maxW, fontFamily };
+  }
+
+  function drawLayer(layer) {
+    const { lines, widths, maxW, fontFamily } = measureLayerLines(layer);
+    const stretchY = (layer.stretch || 100) / 100;
+    const lineH = layer.size * 1.32;
+    const padX = Math.round(layer.size * 0.55);
+    const padY = Math.round(layer.size * 0.4);
+
+    ctx.save();
+    ctx.globalAlpha = (layer.opacity ?? 100) / 100;
+    ctx.translate(layer.x, layer.y);
+    ctx.scale(1, stretchY);
+
+    let boxW = maxW + padX * 2;
+    let boxH = lines.length * lineH + padY * 2;
+
+    if (layer.shape === 'none') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.75)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 3;
+      ctx.fillStyle = layer.color;
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    else if (layer.shape === 'colorbox') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.16)';
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = layer.color;
+      roundRectPath(ctx, bx, by, boxW, boxH, 12);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      ctx.fillStyle = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    else if (layer.shape === 'linebox') {
+      const hPad = Math.round(layer.size * 0.36);
+      const vGap = Math.round(layer.size * 0.14);
+      const singleH = layer.size * 1.24;
+      boxW = maxW + hPad * 2;
+      boxH = lines.length * (singleH + vGap) - vGap;
+      const startY = -boxH / 2;
+      const fg = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
+
+      lines.forEach((line, i) => {
+        const lw = widths[i] + hPad * 2;
+        let lx = -lw / 2;
+        if (layer.align === 'left') lx = -boxW / 2;
+        else if (layer.align === 'right') lx = boxW / 2 - lw;
+        const ly = startY + i * (singleH + vGap);
+
+        ctx.shadowColor = 'rgba(0,0,0,0.14)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = layer.color;
+        roundRectPath(ctx, lx, ly, lw, singleH, 12);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.fillStyle = fg;
+        ctx.font = `${layer.weight} ${layer.size}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(line, lx + hPad, ly + singleH / 2 + 2);
+      });
+    }
+
+    else if (layer.shape === 'capsule') {
+      const capPadX = Math.round(layer.size * 0.8);
+      const capPadY = Math.round(layer.size * 0.36);
+      boxW = maxW + capPadX * 2;
+      boxH = lines.length * lineH + capPadY * 2;
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.18)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 5;
+      ctx.fillStyle = layer.color;
+      roundRectPath(ctx, bx, by, boxW, boxH, boxH / 2);
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      ctx.fillStyle = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
+      drawAlignedLines(lines, bx + capPadX, by + capPadY, boxW - capPadX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    else if (layer.shape === 'borderbox') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      roundRectPath(ctx, bx, by, boxW, boxH, 16);
+      ctx.fill();
+
+      ctx.strokeStyle = layer.color;
+      ctx.lineWidth = Math.max(4, Math.round(layer.size * 0.1));
+      roundRectPath(ctx, bx, by, boxW, boxH, 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 8;
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    else if (layer.shape === 'underline') {
+      const singleH = layer.size * 1.32;
+      boxW = maxW + 24;
+      boxH = lines.length * singleH;
+      const startY = -boxH / 2;
+
+      lines.forEach((line, i) => {
+        const lw = widths[i];
+        let lx = -lw / 2;
+        if (layer.align === 'left') lx = -boxW / 2 + 12;
+        else if (layer.align === 'right') lx = boxW / 2 - 12 - lw;
+        const ly = startY + i * singleH;
+
+        ctx.save();
+        ctx.globalAlpha *= 0.85;
+        ctx.fillStyle = layer.color;
+        roundRectPath(ctx, lx - 6, ly + singleH * 0.58, lw + 12, Math.max(10, layer.size * 0.28), 6);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 12;
+        ctx.font = `${layer.weight} ${layer.size}px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(line, lx, ly + singleH / 2);
+      });
+    }
+
+    else if (layer.shape === 'glass') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      roundRectPath(ctx, bx, by, boxW, boxH, 22);
+      ctx.fill();
+
+      ctx.save();
+      ctx.globalAlpha *= 0.25;
+      ctx.fillStyle = layer.color;
+      roundRectPath(ctx, bx, by, boxW, boxH, 22);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 2.5;
+      roundRectPath(ctx, bx, by, boxW, boxH, 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.shadowColor = 'rgba(0,0,0,0.35)';
+      ctx.shadowBlur = 10;
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    else if (layer.shape === 'outline') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = layer.color === '#FFFFFF' ? '#5EC8F2' : layer.color;
+      ctx.lineWidth = Math.max(8, Math.round(layer.size * 0.2));
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily, true);
+      ctx.fillStyle = '#FFFFFF';
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily, false);
+    }
+
+    else if (layer.shape === 'shadow') {
+      const bx = -boxW / 2, by = -boxH / 2;
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = layer.color === '#111111' ? '#FFFFFF' : layer.color;
+      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, layer.size, layer.weight, fontFamily);
+    }
+
+    ctx.restore();
+
+    // 선택 박스 계산용 바운딩 저장
+    layerBounds[layer.id] = {
+      x: layer.x,
+      y: layer.y,
+      w: boxW,
+      h: boxH * stretchY,
+    };
   }
 
   function drawAlignedLines(lines, x, y, width, lineH, align, fontSize, weight, fontFamily, strokeOnly = false) {
@@ -854,167 +956,11 @@
     });
   }
 
-  function drawLayer(layer) {
-    const { lines, widths, maxW, fontFamily, effSize } = measureLayerLines(layer);
-    const stretchY = (layer.stretch || 100) / 100;
-    const lineH = effSize * 1.32;
-    const padX = Math.round(effSize * 0.55);
-    const padY = Math.round(effSize * 0.36);
-
-    ctx.save();
-    ctx.globalAlpha = (layer.opacity ?? 100) / 100;
-    ctx.translate(layer.x, layer.y);
-    ctx.scale(1, stretchY);
-
-    let boxW = maxW + padX * 2;
-    let boxH = lines.length * lineH + padY * 2;
-
-    if (layer.shape === 'none') {
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.shadowColor = 'rgba(0,0,0,0.72)';
-      ctx.shadowBlur = 14;
-      ctx.shadowOffsetY = 3;
-      ctx.fillStyle = layer.color;
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily);
-    }
-
-    else if (layer.shape === 'colorbox') {
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.shadowColor = 'rgba(0,0,0,0.16)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = layer.color;
-      roundRectPath(ctx, bx, by, boxW, boxH, 12);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily);
-    }
-
-    else if (layer.shape === 'capsule') {
-      const capPadX = Math.round(effSize * 0.85);
-      const capPadY = Math.round(effSize * 0.34);
-      boxW = maxW + capPadX * 2;
-      boxH = lines.length * lineH + capPadY * 2;
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.shadowColor = 'rgba(0,0,0,0.18)';
-      ctx.shadowBlur = 16;
-      ctx.shadowOffsetY = 5;
-      ctx.fillStyle = layer.color;
-      roundRectPath(ctx, bx, by, boxW, boxH, boxH / 2);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
-      drawAlignedLines(lines, bx + capPadX, by + capPadY, boxW - capPadX * 2, lineH, layer.align, effSize, layer.weight, fontFamily);
-    }
-
-    else if (layer.shape === 'linebox') {
-      const hPad = Math.round(effSize * 0.36);
-      const vGap = Math.round(effSize * 0.14);
-      const singleH = effSize * 1.24;
-      boxW = maxW + hPad * 2;
-      boxH = lines.length * (singleH + vGap) - vGap;
-      const startY = -boxH / 2;
-      const fg = isLightColor(layer.color) ? '#151515' : '#FFFFFF';
-      lines.forEach((line, i) => {
-        const lw = widths[i] + hPad * 2;
-        let lx = -lw / 2;
-        if (layer.align === 'left') lx = -boxW / 2;
-        else if (layer.align === 'right') lx = boxW / 2 - lw;
-        const ly = startY + i * (singleH + vGap);
-        ctx.shadowColor = 'rgba(0,0,0,0.14)';
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = layer.color;
-        roundRectPath(ctx, lx, ly, lw, singleH, 12);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.fillStyle = fg;
-        ctx.font = `${layer.weight} ${effSize}px ${fontFamily}`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(line, lx + hPad, ly + singleH / 2 + 2);
-      });
-    }
-
-    else if (layer.shape === 'borderbox') {
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      roundRectPath(ctx, bx, by, boxW, boxH, 16);
-      ctx.fill();
-      ctx.strokeStyle = layer.color;
-      ctx.lineWidth = Math.max(4, Math.round(effSize * 0.1));
-      roundRectPath(ctx, bx, by, boxW, boxH, 16);
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.shadowColor = 'rgba(0,0,0,0.45)';
-      ctx.shadowBlur = 8;
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily);
-    }
-
-    else if (layer.shape === 'underline') {
-      const singleH = effSize * 1.32;
-      boxW = maxW + 24;
-      boxH = lines.length * singleH;
-      const startY = -boxH / 2;
-      lines.forEach((line, i) => {
-        const lw = widths[i];
-        let lx = -lw / 2;
-        if (layer.align === 'left') lx = -boxW / 2 + 12;
-        else if (layer.align === 'right') lx = boxW / 2 - 12 - lw;
-        const ly = startY + i * singleH;
-        ctx.save();
-        ctx.globalAlpha *= 0.85;
-        ctx.fillStyle = layer.color;
-        roundRectPath(ctx, lx - 6, ly + singleH * 0.58, lw + 12, Math.max(10, effSize * 0.28), 6);
-        ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.shadowColor = 'rgba(0,0,0,0.75)';
-        ctx.shadowBlur = 12;
-        ctx.font = `${layer.weight} ${effSize}px ${fontFamily}`;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(line, lx, ly + singleH / 2);
-      });
-    }
-
-    else if (layer.shape === 'glass') {
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      roundRectPath(ctx, bx, by, boxW, boxH, 22);
-      ctx.fill();
-      ctx.save();
-      ctx.globalAlpha *= 0.25;
-      ctx.fillStyle = layer.color;
-      roundRectPath(ctx, bx, by, boxW, boxH, 22);
-      ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 2.5;
-      roundRectPath(ctx, bx, by, boxW, boxH, 22);
-      ctx.stroke();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.shadowColor = 'rgba(0,0,0,0.35)';
-      ctx.shadowBlur = 10;
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily);
-    }
-
-    else if (layer.shape === 'outline') {
-      const bx = -boxW / 2, by = -boxH / 2;
-      ctx.lineJoin = 'round';
-      ctx.strokeStyle = layer.color === '#FFFFFF' ? '#5EC8F2' : layer.color;
-      ctx.lineWidth = Math.max(8, Math.round(effSize * 0.2));
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily, true);
-      ctx.fillStyle = '#FFFFFF';
-      drawAlignedLines(lines, bx + padX, by + padY, boxW - padX * 2, lineH, layer.align, effSize, layer.weight, fontFamily, false);
-    }
-
-    ctx.restore();
-    layerBounds[layer.id] = { x: layer.x, y: layer.y, w: boxW, h: boxH * stretchY };
-  }
-
+  // ===== 6. 전체 캔버스 렌더 =====
   function render() {
     const { w, h } = getCanvasSize();
+
+    // 배경 그리기
     ctx.clearRect(0, 0, w, h);
     if (state.bgImage) {
       ctx.save();
@@ -1026,30 +972,47 @@
       ctx.restore();
     } else {
       const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#2a2d36');
-      grad.addColorStop(1, '#15171c');
+      grad.addColorStop(0, '#c8ccd4');
+      grad.addColorStop(0.5, '#9aa1ad');
+      grad.addColorStop(1, '#777e8a');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
+
+    // 배경 어둡게
     if (state.bgDim > 0) {
       ctx.fillStyle = `rgba(0,0,0,${state.bgDim / 100})`;
       ctx.fillRect(0, 0, w, h);
     }
+
+    // 레이어 순서대로 그리기
     layerBounds = {};
     state.layers.forEach(drawLayer);
+
+    // 선택 박스 위치 동기화
     updateSelectionOverlay();
   }
 
   function updateSelectionOverlay() {
     const sel = getSelectedLayer();
-    if (!sel || !layerBounds[sel.id]) { selectionBox.classList.remove('show'); return; }
+    if (!sel || !layerBounds[sel.id]) {
+      selectionBox.classList.remove('show');
+      return;
+    }
     const b = layerBounds[sel.id];
     const { w: cw, h: ch } = getCanvasSize();
-    const sx = canvasWrap.clientWidth / cw;
-    const sy = canvasWrap.clientHeight / ch;
-    const bw = b.w * sx, bh = b.h * sy;
-    selectionBox.style.left = (b.x * sx - bw / 2) + 'px';
-    selectionBox.style.top = (b.y * sy - bh / 2) + 'px';
+    const dispW = canvasWrap.clientWidth;
+    const dispH = canvasWrap.clientHeight;
+    const sx = dispW / cw;
+    const sy = dispH / ch;
+
+    const bw = b.w * sx;
+    const bh = b.h * sy;
+    const left = b.x * sx - bw / 2;
+    const top = b.y * sy - bh / 2;
+
+    selectionBox.style.left = left + 'px';
+    selectionBox.style.top = top + 'px';
     selectionBox.style.width = bw + 'px';
     selectionBox.style.height = bh + 'px';
     selectionBox.classList.add('show');
@@ -1057,6 +1020,7 @@
 
   // ===== 7. UI 동기화 =====
   function renderLayerList() {
+    if (!layerListEl) return;
     layerListEl.innerHTML = '';
     [...state.layers].reverse().forEach((layer) => {
       const item = document.createElement('div');
@@ -1065,9 +1029,9 @@
         <div class="layer-dot" style="background:${layer.color};"></div>
         <div class="layer-name">${(layer.text || '빈 텍스트').split('\n')[0]}</div>
         <div class="layer-mini-btns">
-          <button data-act="up">▲</button>
-          <button data-act="down">▼</button>
-          <button data-act="del">✕</button>
+          <button data-act="up" title="위로">▲</button>
+          <button data-act="down" title="아래로">▼</button>
+          <button data-act="del" title="삭제">✕</button>
         </div>
       `;
       item.addEventListener('click', (e) => {
@@ -1077,9 +1041,11 @@
           const act = btn.dataset.act;
           const idx = state.layers.findIndex(l => l.id === layer.id);
           pushHistory();
-          if (act === 'del') {
+          if (act === 'del' && state.layers.length > 0) {
             state.layers.splice(idx, 1);
-            if (state.selectedId === layer.id) state.selectedId = state.layers[state.layers.length - 1]?.id || null;
+            if (state.selectedId === layer.id) {
+              state.selectedId = state.layers[state.layers.length - 1]?.id || null;
+            }
           } else if (act === 'up' && idx < state.layers.length - 1) {
             [state.layers[idx], state.layers[idx + 1]] = [state.layers[idx + 1], state.layers[idx]];
           } else if (act === 'down' && idx > 0) {
@@ -1092,24 +1058,6 @@
         syncAll();
       });
       layerListEl.appendChild(item);
-    });
-  }
-
-  function renderFontGrid() {
-    const sel = getSelectedLayer();
-    fontGridEl.innerHTML = '';
-    FONTS.forEach(f => {
-      const btn = document.createElement('button');
-      btn.className = 'font-btn' + ((sel?.font || 'deco') === f.id ? ' active' : '');
-      btn.style.fontFamily = f.family;
-      btn.textContent = f.name;
-      btn.addEventListener('click', () => {
-        if (!sel) return;
-        pushHistory();
-        sel.font = f.id;
-        syncAll();
-      });
-      fontGridEl.appendChild(btn);
     });
   }
 
@@ -1150,6 +1098,7 @@
     });
     const custom = document.createElement('label');
     custom.className = 'color-picker-wrap';
+    custom.title = '원하는 색 직접 고르기';
     custom.innerHTML = `+<input type="color" value="${sel?.color || '#ffffff'}" />`;
     custom.querySelector('input').addEventListener('input', (e) => {
       if (!sel) return;
@@ -1166,7 +1115,11 @@
     saved.forEach((st, idx) => {
       const chip = document.createElement('div');
       chip.className = 'saved-chip';
-      chip.innerHTML = `<span style="width:9px;height:9px;border-radius:50%;background:${st.color};border:1px solid #ccc;"></span><span>${st.label}</span><span class="del">✕</span>`;
+      chip.innerHTML = `
+        <span style="width:10px;height:10px;border-radius:50%;background:${st.color};border:1px solid #ccc;"></span>
+        <span>${st.label}</span>
+        <span class="del" title="삭제">✕</span>
+      `;
       chip.addEventListener('click', (e) => {
         if (e.target.classList.contains('del')) {
           saved.splice(idx, 1);
@@ -1177,7 +1130,10 @@
         const sel = getSelectedLayer();
         if (!sel) return;
         pushHistory();
-        Object.assign(sel, st.props);
+        Object.assign(sel, {
+          shape: st.shape, color: st.color, align: st.align,
+          size: st.size, weight: st.weight, stretch: st.stretch, opacity: st.opacity
+        });
         syncAll();
       });
       savedStylesEl.appendChild(chip);
@@ -1186,7 +1142,8 @@
 
   function syncProps() {
     const sel = getSelectedLayer();
-    layerTextEl.disabled = !sel;
+    const disabled = !sel;
+    layerTextEl.disabled = disabled;
     if (sel) {
       if (document.activeElement !== layerTextEl) layerTextEl.value = sel.text;
       document.getElementById('propSize').value = sel.size;
@@ -1197,6 +1154,7 @@
       document.getElementById('propStretchVal').textContent = sel.stretch + '%';
       document.getElementById('propOpacity').value = sel.opacity;
       document.getElementById('propOpacityVal').textContent = sel.opacity + '%';
+
       document.querySelectorAll('#alignGroup .pill').forEach(p => {
         p.classList.toggle('active', p.dataset.align === sel.align);
       });
@@ -1206,33 +1164,45 @@
   function syncAll() {
     render();
     renderLayerList();
-    renderFontGrid();
     renderShapeGrid();
     renderColorGrid();
     renderSavedStyles();
     syncProps();
   }
 
-  // ===== 8. 캔버스 드래그 & 인라인 편집 =====
-  let dragMode = null, dragStart = {}, wasAlreadySelected = false, didDragMove = false;
+  // ===== 8. 캔버스 드래그 & 리사이즈 & 인라인 편집 인터랙션 =====
+  let dragMode = null; // 'move' | 'resize'
+  let dragStart = { px: 0, py: 0, lx: 0, ly: 0, lsize: 44 };
+  let wasAlreadySelected = false;
+  let didDragMove = false;
 
   function openInlineEditor() {
     const sel = getSelectedLayer();
     if (!sel) return;
     const b = layerBounds[sel.id];
     const { w: cw, h: ch } = getCanvasSize();
-    const dispW = canvasWrap.clientWidth, dispH = canvasWrap.clientHeight;
-    const sx = dispW / cw, sy = dispH / ch;
-    const edW = Math.min(dispW - 20, Math.max(200, (b ? b.w * sx : 200)));
-    const cx = b ? b.x * sx : dispW / 2, cy = b ? b.y * sy : dispH / 2;
+    const dispW = canvasWrap.clientWidth;
+    const dispH = canvasWrap.clientHeight;
+    const sx = dispW / cw;
+    const sy = dispH / ch;
+
+    const edW = Math.min(dispW - 20, Math.max(210, (b ? b.w * sx : 210)));
+    const cx = b ? b.x * sx : dispW / 2;
+    const cy = b ? b.y * sy : dispH / 2;
+    const left = Math.max(10, Math.min(dispW - edW - 10, cx - edW / 2));
+    const top = Math.max(10, Math.min(dispH - 110, cy - 45));
+
     inlineEditor.style.width = edW + 'px';
-    inlineEditor.style.left = Math.max(10, Math.min(dispW - edW - 10, cx - edW / 2)) + 'px';
-    inlineEditor.style.top = Math.max(10, Math.min(dispH - 110, cy - 42)) + 'px';
+    inlineEditor.style.left = left + 'px';
+    inlineEditor.style.top = top + 'px';
     inlineTextarea.value = sel.text;
     inlineEditor.classList.add('show');
     setTimeout(() => inlineTextarea.focus(), 20);
   }
-  function closeInlineEditor() { inlineEditor.classList.remove('show'); }
+
+  function closeInlineEditor() {
+    inlineEditor.classList.remove('show');
+  }
 
   inlineTextarea.addEventListener('input', (e) => {
     const sel = getSelectedLayer();
@@ -1242,13 +1212,20 @@
     render();
     renderLayerList();
   });
+
   document.getElementById('btnInlineDone').addEventListener('click', closeInlineEditor);
-  document.getElementById('btnEditInline').addEventListener('click', (e) => { e.stopPropagation(); openInlineEditor(); });
+  document.getElementById('btnEditInline').addEventListener('click', (e) => {
+    e.stopPropagation();
+    openInlineEditor();
+  });
 
   function clientToCanvas(clientX, clientY) {
     const rect = canvasWrap.getBoundingClientRect();
     const { w, h } = getCanvasSize();
-    return { x: (clientX - rect.left) * (w / rect.width), y: (clientY - rect.top) * (h / rect.height) };
+    return {
+      x: (clientX - rect.left) * (w / rect.width),
+      y: (clientY - rect.top) * (h / rect.height),
+    };
   }
 
   canvasWrap.addEventListener('pointerdown', (e) => {
@@ -1265,11 +1242,18 @@
       canvasWrap.setPointerCapture(e.pointerId);
       return;
     }
+
     const pt = clientToCanvas(e.clientX, e.clientY);
+    // 위쪽 레이어부터 히트 테스트
     let hit = null;
     for (let i = state.layers.length - 1; i >= 0; i--) {
-      const l = state.layers[i], b = layerBounds[l.id];
-      if (b && Math.abs(pt.x - b.x) <= b.w / 2 && Math.abs(pt.y - b.y) <= b.h / 2) { hit = l; break; }
+      const l = state.layers[i];
+      const b = layerBounds[l.id];
+      if (!b) continue;
+      if (Math.abs(pt.x - b.x) <= b.w / 2 && Math.abs(pt.y - b.y) <= b.h / 2) {
+        hit = l;
+        break;
+      }
     }
     if (hit) {
       wasAlreadySelected = (state.selectedId === hit.id);
@@ -1282,28 +1266,37 @@
       canvasWrap.setPointerCapture(e.pointerId);
       syncAll();
     } else {
+      // 빈 배경 터치 시에는 세로 스크롤이 자연스럽게 되도록 캡처하지 않음
       wasAlreadySelected = false;
       state.selectedId = null;
       syncAll();
     }
   });
 
-  canvasWrap.addEventListener('dblclick', () => { if (getSelectedLayer()) openInlineEditor(); });
+  canvasWrap.addEventListener('dblclick', () => {
+    if (getSelectedLayer()) openInlineEditor();
+  });
 
   canvasWrap.addEventListener('pointermove', (e) => {
     if (!dragMode) return;
     const sel = getSelectedLayer();
     if (!sel) return;
+
     if (dragMode === 'move') {
       const pt = clientToCanvas(e.clientX, e.clientY);
       if (Math.hypot(pt.x - dragStart.px, pt.y - dragStart.py) > 10) didDragMove = true;
       const { w, h } = getCanvasSize();
-      let nx = dragStart.lx + (pt.x - dragStart.px), ny = dragStart.ly + (pt.y - dragStart.py);
-      const snapX = Math.abs(nx - w / 2) < 22, snapY = Math.abs(ny - h / 2) < 22;
+      let nx = dragStart.lx + (pt.x - dragStart.px);
+      let ny = dragStart.ly + (pt.y - dragStart.py);
+
+      // 중앙 스냅
+      const snapX = Math.abs(nx - w / 2) < 22;
+      const snapY = Math.abs(ny - h / 2) < 22;
       if (snapX) nx = w / 2;
       if (snapY) ny = h / 2;
       snapV.classList.toggle('show', snapX);
       snapH.classList.toggle('show', snapY);
+
       sel.x = Math.round(nx);
       sel.y = Math.round(ny);
       render();
@@ -1315,18 +1308,22 @@
     }
   });
 
-  function endDrag() {
+  canvasWrap.addEventListener('pointerup', () => {
     const shouldOpenInline = (dragMode === 'move' && wasAlreadySelected && !didDragMove);
     dragMode = null;
     canvasWrap.style.touchAction = 'pan-y';
     snapV.classList.remove('show');
     snapH.classList.remove('show');
     if (shouldOpenInline) openInlineEditor();
-  }
-  canvasWrap.addEventListener('pointerup', endDrag);
-  canvasWrap.addEventListener('pointercancel', endDrag);
+  });
+  canvasWrap.addEventListener('pointercancel', () => {
+    dragMode = null;
+    canvasWrap.style.touchAction = 'pan-y';
+    snapV.classList.remove('show');
+    snapH.classList.remove('show');
+  });
 
-  // ===== 9. 기타 이벤트 =====
+  // ===== 9. 이벤트 바인딩 =====
   layerTextEl.addEventListener('input', (e) => {
     const sel = getSelectedLayer();
     if (!sel) return;
@@ -1335,21 +1332,26 @@
     renderLayerList();
   });
 
-  function addNewLayer() {
+  document.getElementById('btnAddLayer').addEventListener('click', () => {
     pushHistory();
     const { w, h } = getCanvasSize();
     const id = 'l' + Date.now();
     state.layers.push({
-      id, text: '새 텍스트', font: 'deco', shape: 'colorbox',
-      color: '#FFFFFF', align: 'center', size: 46, weight: 700,
-      stretch: 100, opacity: 100, x: Math.round(w / 2), y: Math.round(h / 2),
+      id,
+      text: '새 텍스트를\n입력해 보세요',
+      shape: 'capsule',
+      color: '#FFFFFF',
+      align: 'center',
+      size: 46,
+      weight: 700,
+      stretch: 100,
+      opacity: 100,
+      x: Math.round(w / 2),
+      y: Math.round(h / 2),
     });
     state.selectedId = id;
     syncAll();
-    openInlineEditor();
-  }
-  document.getElementById('btnAddLayer').addEventListener('click', addNewLayer);
-  document.getElementById('btnAddLayerMobile').addEventListener('click', addNewLayer);
+  });
 
   document.getElementById('btnDupLayer').addEventListener('click', () => {
     const sel = getSelectedLayer();
@@ -1380,29 +1382,36 @@
     });
   });
 
-  [['propSize','size',''],['propWeight','weight',''],['propStretch','stretch','%'],['propOpacity','opacity','%']]
-    .forEach(([elId, key, suffix]) => {
-      document.getElementById(elId).addEventListener('input', (e) => {
-        const sel = getSelectedLayer();
-        if (!sel) return;
-        sel[key] = Number(e.target.value);
-        document.getElementById(elId + 'Val').textContent = sel[key] + suffix;
-        render();
-      });
+  [
+    ['propSize', 'size', ''],
+    ['propWeight', 'weight', ''],
+    ['propStretch', 'stretch', '%'],
+    ['propOpacity', 'opacity', '%'],
+  ].forEach(([elId, key, suffix]) => {
+    document.getElementById(elId).addEventListener('input', (e) => {
+      const sel = getSelectedLayer();
+      if (!sel) return;
+      sel[key] = Number(e.target.value);
+      document.getElementById(elId + 'Val').textContent = sel[key] + suffix;
+      render();
     });
+  });
 
   document.getElementById('btnSaveStyle').addEventListener('click', () => {
     const sel = getSelectedLayer();
     if (!sel) return;
+    const shapeObj = SHAPES.find(s => s.id === sel.shape);
     const saved = JSON.parse(localStorage.getItem('jd_saved_styles') || '[]');
     saved.unshift({
-      label: `스타일 ${saved.length + 1}`,
-      props: { font: sel.font, shape: sel.shape, color: sel.color, align: sel.align, size: sel.size, weight: sel.weight, stretch: sel.stretch, opacity: sel.opacity }
+      label: `${shapeObj?.name || sel.shape} ${saved.length + 1}`,
+      shape: sel.shape, color: sel.color, align: sel.align,
+      size: sel.size, weight: sel.weight, stretch: sel.stretch, opacity: sel.opacity
     });
     localStorage.setItem('jd_saved_styles', JSON.stringify(saved.slice(0, 8)));
     renderSavedStyles();
   });
 
+  // 비율 전환
   document.querySelectorAll('#ratioGroup .pill').forEach(btn => {
     btn.addEventListener('click', () => {
       pushHistory();
@@ -1413,12 +1422,14 @@
     });
   });
 
+  // 안전선 토글
   document.getElementById('btnSafeGrid').addEventListener('click', (e) => {
     state.showSafeGrid = !state.showSafeGrid;
     e.currentTarget.classList.toggle('active', state.showSafeGrid);
     resizeCanvasDisplay();
   });
 
+  // 실행 취소
   document.getElementById('btnUndo').addEventListener('click', () => {
     if (!history.length) return;
     const prev = JSON.parse(history.pop());
@@ -1429,6 +1440,7 @@
     syncAll();
   });
 
+  // 배경 톤
   document.getElementById('bgDim').addEventListener('input', (e) => {
     state.bgDim = Number(e.target.value);
     document.getElementById('bgDimVal').textContent = state.bgDim + '%';
@@ -1440,6 +1452,7 @@
     render();
   });
 
+  // 미디어 업로드 (사진 / 동영상)
   const videoEl = document.getElementById('sourceVideo');
   const videoControls = document.getElementById('videoControls');
   const videoSeek = document.getElementById('videoSeek');
@@ -1449,6 +1462,7 @@
     const file = e.target.files?.[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
+
     if (file.type.startsWith('video/')) {
       videoEl.src = url;
       videoControls.classList.add('show');
@@ -1457,11 +1471,16 @@
         videoSeek.value = 0;
         videoEl.currentTime = 0.1;
       };
-      videoEl.onseeked = () => { videoTime.textContent = videoEl.currentTime.toFixed(1) + 's'; };
+      videoEl.onseeked = () => {
+        videoTime.textContent = videoEl.currentTime.toFixed(1) + 's';
+      };
     } else {
       videoControls.classList.remove('show');
       const img = new Image();
-      img.onload = () => { state.bgImage = img; render(); };
+      img.onload = () => {
+        state.bgImage = img;
+        render();
+      };
       img.src = url;
     }
   });
@@ -1470,47 +1489,65 @@
     videoEl.currentTime = Number(videoSeek.value);
     videoTime.textContent = Number(videoSeek.value).toFixed(1) + 's';
   });
+
   document.getElementById('btnPlayPause').addEventListener('click', (e) => {
-    if (videoEl.paused) { videoEl.play(); e.currentTarget.textContent = '⏸ 일시정지'; }
-    else { videoEl.pause(); e.currentTarget.textContent = '▶ 재생'; }
+    if (videoEl.paused) {
+      videoEl.play();
+      e.currentTarget.textContent = '⏸ 일시정지';
+    } else {
+      videoEl.pause();
+      e.currentTarget.textContent = '▶ 재생';
+    }
   });
+
   document.getElementById('btnCaptureFrame').addEventListener('click', () => {
     if (!videoEl.videoWidth) return;
     const off = document.createElement('canvas');
-    off.width = videoEl.videoWidth; off.height = videoEl.videoHeight;
+    off.width = videoEl.videoWidth;
+    off.height = videoEl.videoHeight;
     off.getContext('2d').drawImage(videoEl, 0, 0);
     const img = new Image();
-    img.onload = () => { state.bgImage = img; render(); };
+    img.onload = () => {
+      state.bgImage = img;
+      render();
+    };
     img.src = off.toDataURL('image/jpeg', 0.95);
   });
 
+  // 초기화
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (!confirm('현재 작업을 처음 샘플 상태로 되돌릴까요?')) return;
+    location.reload();
+  });
+
+  // 다운로드 (선택 박스 없이 깔끔히 저장)
   document.getElementById('btnDownload').addEventListener('click', () => {
     const prevSel = state.selectedId;
     state.selectedId = null;
-    closeInlineEditor();
     render();
+
     const dataUrl = canvas.toDataURL('image/png');
     document.getElementById('exportImg').src = dataUrl;
     const a = document.getElementById('downloadAnchor');
     a.href = dataUrl;
     a.download = `정다에몽-썸네일-${Date.now()}.png`;
     a.click();
+
     document.getElementById('saveModal').classList.add('show');
     state.selectedId = prevSel;
     render();
   });
+
   document.getElementById('btnCloseModal').addEventListener('click', () => {
     document.getElementById('saveModal').classList.remove('show');
   });
 
   window.addEventListener('resize', () => {
-    updateResponsiveLayout();
     resizeCanvasDisplay();
     render();
   });
 
-  // 초기 실행
-  updateResponsiveLayout();
+  // 초기 실행 (웹뷰/폰트 로딩 후에도 한 번 더 그려주기)
   resizeCanvasDisplay();
   syncAll();
   if (document.fonts && document.fonts.ready) {
@@ -1519,7 +1556,10 @@
       render();
     });
   }
-  setTimeout(() => { resizeCanvasDisplay(); render(); }, 250);
+  setTimeout(() => {
+    resizeCanvasDisplay();
+    render();
+  }, 150);
 })();
 </script>
 </body>
