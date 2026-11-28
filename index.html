@@ -1228,6 +1228,47 @@
     };
   }
 
+  let isTouchOnLayer = false;
+
+  function hitTestLayer(x, y) {
+    for (let i = state.layers.length - 1; i >= 0; i--) {
+      const l = state.layers[i];
+      const b = layerBounds[l.id];
+      if (!b) continue;
+      if (Math.abs(x - b.x) <= b.w / 2 && Math.abs(y - b.y) <= b.h / 2) {
+        return l;
+      }
+    }
+    return null;
+  }
+
+  canvasWrap.addEventListener('touchstart', (e) => {
+    if (e.target.closest('.inline-editor') || e.target.closest('.sel-toolbar')) return;
+    if (e.target === resizeHandle || e.target.closest('.resize-handle')) {
+      isTouchOnLayer = true;
+      e.preventDefault();
+      return;
+    }
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    const pt = clientToCanvas(t.clientX, t.clientY);
+    if (hitTestLayer(pt.x, pt.y)) {
+      isTouchOnLayer = true;
+      e.preventDefault();
+    } else {
+      isTouchOnLayer = false;
+    }
+  }, { passive: false });
+
+  canvasWrap.addEventListener('touchmove', (e) => {
+    if (isTouchOnLayer || dragMode) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  canvasWrap.addEventListener('touchend', () => { isTouchOnLayer = false; });
+  canvasWrap.addEventListener('touchcancel', () => { isTouchOnLayer = false; });
+
   canvasWrap.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.inline-editor')) return;
     closeInlineEditor();
@@ -1245,16 +1286,7 @@
 
     const pt = clientToCanvas(e.clientX, e.clientY);
     // 위쪽 레이어부터 히트 테스트
-    let hit = null;
-    for (let i = state.layers.length - 1; i >= 0; i--) {
-      const l = state.layers[i];
-      const b = layerBounds[l.id];
-      if (!b) continue;
-      if (Math.abs(pt.x - b.x) <= b.w / 2 && Math.abs(pt.y - b.y) <= b.h / 2) {
-        hit = l;
-        break;
-      }
-    }
+    const hit = hitTestLayer(pt.x, pt.y);
     if (hit) {
       wasAlreadySelected = (state.selectedId === hit.id);
       didDragMove = false;
